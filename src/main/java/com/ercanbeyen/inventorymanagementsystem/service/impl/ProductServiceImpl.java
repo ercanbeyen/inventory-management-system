@@ -2,6 +2,7 @@ package com.ercanbeyen.inventorymanagementsystem.service.impl;
 
 import com.ercanbeyen.inventorymanagementsystem.dto.ProductInput;
 import com.ercanbeyen.inventorymanagementsystem.entity.Product;
+import com.ercanbeyen.inventorymanagementsystem.exception.EntityNotFoundException;
 import com.ercanbeyen.inventorymanagementsystem.repository.ProductRepository;
 import com.ercanbeyen.inventorymanagementsystem.service.ProductService;
 import lombok.RequiredArgsConstructor;
@@ -51,6 +52,6 @@ public class ProductServiceImpl implements ProductService {
 
     private Product findById(Integer id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Product not found"));
     }
 }
