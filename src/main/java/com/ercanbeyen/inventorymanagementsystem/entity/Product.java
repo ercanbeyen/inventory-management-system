@@ -1,9 +1,6 @@
 package com.ercanbeyen.inventorymanagementsystem.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,11 +13,17 @@ public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+    @Column(length = 50, unique = true, nullable = false)
     private String name;
+    @Column(length = 50, nullable = false)
     private String category;
+    @Column(length = 50, nullable = false)
     private String supplier;
+    @Column(nullable = false)
     private Double rating;
+    @Column(nullable = false)
     private Double price;
+    @Column(nullable = false)
     private Integer stock;
 
     public Product(String name, String category, String supplier, Double rating, Double price, Integer stock) {

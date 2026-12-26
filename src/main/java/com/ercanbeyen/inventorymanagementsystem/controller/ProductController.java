@@ -3,6 +3,7 @@ package com.ercanbeyen.inventorymanagementsystem.controller;
 import com.ercanbeyen.inventorymanagementsystem.dto.ProductInput;
 import com.ercanbeyen.inventorymanagementsystem.entity.Product;
 import com.ercanbeyen.inventorymanagementsystem.service.ProductService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
@@ -17,12 +18,12 @@ public class ProductController {
     private final ProductService productService;
 
     @MutationMapping
-    public Product createProduct(@Argument ProductInput input) {
+    public Product createProduct(@Argument @Valid ProductInput input) {
         return productService.createProduct(input);
     }
 
     @MutationMapping
-    public Product updateProduct(@Argument Integer id, @Argument ProductInput input) {
+    public Product updateProduct(@Argument Integer id, @Argument @Valid ProductInput input) {
         return productService.updateProduct(id, input);
     }
 

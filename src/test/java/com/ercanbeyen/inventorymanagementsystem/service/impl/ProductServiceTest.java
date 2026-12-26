@@ -2,6 +2,7 @@ package com.ercanbeyen.inventorymanagementsystem.service.impl;
 
 import com.ercanbeyen.inventorymanagementsystem.dto.ProductInput;
 import com.ercanbeyen.inventorymanagementsystem.entity.Product;
+import com.ercanbeyen.inventorymanagementsystem.exception.EntityExistsException;
 import com.ercanbeyen.inventorymanagementsystem.exception.EntityNotFoundException;
 import com.ercanbeyen.inventorymanagementsystem.repository.ProductRepository;
 import org.junit.jupiter.api.Test;
@@ -44,15 +45,29 @@ public class ProductServiceTest {
     }
 
     @Test
+    void createProduct_shouldThrowEntityExistsException() {
+        ProductInput input = new ProductInput("First", "Electronics", "GSL", 4.5, 30D, 90);
+
+        when(productRepository.existsByName(any())).thenReturn(true);
+
+        assertThrows(EntityExistsException.class, () -> productService.createProduct(input));
+
+        verify(productRepository).existsByName(anyString());
+        verify(productRepository, never()).save(any());
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
     void updateProduct_shouldSaveProduct() {
-        Product existingProduct = new Product(1, "First", "Electronics", "GSL", 4.5, 30D, 90);
+        int existingId = 1;
+        Product existingProduct = new Product(existingId, "First", "Electronics", "GSL", 4.5, 30D, 90);
         ProductInput expected = new ProductInput("Updated First", existingProduct.getCategory(), existingProduct.getSupplier(), existingProduct.getRating(), existingProduct.getPrice(), existingProduct.getStock());
-        Product savedProduct = new Product(existingProduct.getId(), expected.name(), expected.category(), expected.supplier(), expected.rating(), expected.price(), expected.stock());
+        Product savedProduct = new Product(existingId, expected.name(), expected.category(), expected.supplier(), expected.rating(), expected.price(), expected.stock());
 
         when(productRepository.findById(anyInt())).thenReturn(Optional.of(existingProduct));
         when(productRepository.save(any())).thenReturn(savedProduct);
 
-        Product actual = productService.updateProduct(existingProduct.getId(), expected);
+        Product actual = productService.updateProduct(existingId, expected);
 
         verify(productRepository).save(productArgumentCaptor.capture());
 
@@ -63,12 +78,29 @@ public class ProductServiceTest {
     }
 
     @Test
+    void updateProduct_shouldThrowEntityExistsException() {
+        int existingId = 2;
+        Product existingProduct = new Product(existingId, "Second", "Electronics", "GSL", 4.5, 30D, 90);
+        ProductInput input = new ProductInput("Updated First", "Electronics", "GSL", 4.5, 30D, 90);
+
+        when(productRepository.findById(anyInt())).thenReturn(Optional.of(existingProduct));
+        when(productRepository.existsByName(any())).thenReturn(true);
+
+        assertThrows(EntityExistsException.class, () -> productService.updateProduct(existingId, input));
+
+        verify(productRepository).existsByName(anyString());
+        verify(productRepository, never()).save(any());
+        verifyNoMoreInteractions(productRepository);
+    }
+
+    @Test
     void getProduct_shouldReturnProduct() {
-        Product expected = new Product(1, "First", "Electronics", "GSL", 4.5, 30D, 90);
+        int existingId = 1;
+        Product expected = new Product(existingId, "First", "Electronics", "GSL", 4.5, 30D, 90);
 
         when(productRepository.findById(anyInt())).thenReturn(Optional.of(expected));
 
-        Product actual = productService.getProduct(1);
+        Product actual = productService.getProduct(existingId);
 
         verify(productRepository).findById(anyInt());
 

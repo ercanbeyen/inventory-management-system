@@ -2,6 +2,7 @@ package com.ercanbeyen.inventorymanagementsystem.service.impl;
 
 import com.ercanbeyen.inventorymanagementsystem.dto.ProductInput;
 import com.ercanbeyen.inventorymanagementsystem.entity.Product;
+import com.ercanbeyen.inventorymanagementsystem.exception.EntityExistsException;
 import com.ercanbeyen.inventorymanagementsystem.exception.EntityNotFoundException;
 import com.ercanbeyen.inventorymanagementsystem.repository.ProductRepository;
 import com.ercanbeyen.inventorymanagementsystem.service.ProductService;
@@ -17,22 +18,31 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public Product createProduct(ProductInput input) {
-        Product product = new Product(input.name(), input.category(), input.supplier(), input.rating(), input.price(), input.stock());
-        return productRepository.save(product);
+        if (productRepository.existsByName(input.name())) {
+            throw new EntityExistsException("Product with name " + input.name() + " already exists");
+        }
+
+        Product newProduct = new Product(input.name(), input.category(), input.supplier(), input.rating(), input.price(), input.stock());
+
+        return productRepository.save(newProduct);
     }
 
     @Override
     public Product updateProduct(Integer id, ProductInput input) {
-        Product product = findById(id);
+        Product existingProduct = findById(id);
 
-        product.setName(input.name());
-        product.setCategory(input.category());
-        product.setSupplier(input.supplier());
-        product.setRating(input.rating());
-        product.setPrice(input.price());
-        product.setStock(input.stock());
+        if (!existingProduct.getName().equals(input.name()) && productRepository.existsByName(input.name())) {
+            throw new EntityExistsException("Product with name " + input.name() + " already exists");
+        }
 
-        return productRepository.save(product);
+        existingProduct.setName(input.name());
+        existingProduct.setCategory(input.category());
+        existingProduct.setSupplier(input.supplier());
+        existingProduct.setRating(input.rating());
+        existingProduct.setPrice(input.price());
+        existingProduct.setStock(input.stock());
+
+        return productRepository.save(existingProduct);
     }
 
     @Override
