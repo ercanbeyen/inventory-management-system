@@ -1,0 +1,28 @@
+services:
+  spring-app:
+    container_name: "spring-app"
+    image: "spring-app"
+    build: .
+    restart: always
+    ports:
+      - "8080:8080"
+    networks:
+      - inventory-network
+    depends_on:
+      - mysql-database
+  mysql-database:
+    container_name: "mysql-database"
+    image: "mysql"
+    restart: always
+    ports:
+      - "3307:3306"
+    networks:
+      - inventory-network
+    environment:
+      MYSQL_DATABASE: inventory_db
+      MYSQL_USER: username
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: password
+networks:
+  inventory-network:
+    driver: bridge
