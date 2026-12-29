@@ -6,7 +6,7 @@
 # separate terms of service, privacy policy, and support
 # documentation.
 
-name: Java CI with Maven
+name: Java CI/CD with Maven
 
 on:
   push:
@@ -33,3 +33,17 @@ jobs:
 
       - name: Run Tests
         run: mvn -B test
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_PASSWORD }}
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          dockerfile: Dockerfile
+          push: true
+          tags: ercanbeyen/inventory-management-system:latest
